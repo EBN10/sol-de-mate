@@ -1,5 +1,8 @@
-import Image from "next/image";
 import Link from "next/link";
+import { Star } from "lucide-react";
+import { Button } from "~/components/ui/button";
+import { SectionHeader } from "~/components/section-header";
+import { ProductCard } from "~/components/product-card";
 
 const products = [
   {
@@ -60,85 +63,39 @@ const products = [
 
 export function FeaturedProducts() {
   return (
-    <section className="bg-white py-12 lg:py-16" id="catalogo">
+    <section className="bg-background py-12 lg:py-16" id="catalogo">
       <div className="mx-auto max-w-7xl px-5 lg:px-8">
         {/* Header */}
-        <div className="mb-8 flex items-center justify-between">
-          <h2 className="flex items-center gap-2.5 text-xl font-bold text-sdm-text lg:text-2xl">
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              className="text-accent"
-            >
-              <path
-                d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"
-                fill="currentColor"
-              />
-            </svg>
-            Productos destacados
-          </h2>
-          <Link
-            href="#"
-            className="hidden items-center gap-1 text-sm font-medium text-primary transition-colors hover:text-primary-dark sm:flex"
-          >
-            Ver catálogo completo
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M5 12h14M12 5l7 7-7 7" />
-            </svg>
-          </Link>
-        </div>
+        <SectionHeader
+          icon={<Star className="size-5 fill-accent text-accent" />}
+          title="Productos destacados"
+          action={{
+            label: "Ver catálogo completo",
+            href: "#",
+          }}
+        />
 
         {/* Product Grid */}
         <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-6 lg:gap-6">
           {products.map((product) => (
-            <Link
+            <ProductCard
               key={product.id}
+              name={product.name}
+              price={product.price}
+              currency={product.currency}
+              image={product.image}
+              stockLabel={product.stockLabel}
+              stockType={product.stockType}
               href="#"
-              className="group rounded-xl border border-sdm-border bg-white p-3.5 transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-lg"
-            >
-              {/* Image */}
-              <div className="relative mb-3 aspect-square overflow-hidden rounded-lg bg-sdm-bg-light">
-                <Image
-                  src={product.image}
-                  alt={product.name}
-                  fill
-                  className="object-cover transition-transform group-hover:scale-105"
-                  sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 16vw"
-                />
-              </div>
-
-              {/* Info */}
-              <h3 className="mb-1 truncate text-sm font-semibold text-sdm-text">
-                {product.name}
-              </h3>
-              <div className="mb-2 flex items-baseline gap-1">
-                <span className="text-base font-bold text-sdm-text">
-                  {product.price}
-                </span>
-                <span className="text-xs text-sdm-text-light">
-                  {product.currency}
-                </span>
-              </div>
-              <span
-                className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                  product.stockType === "low"
-                    ? "bg-accent-light text-accent"
-                    : "bg-primary-light text-primary"
-                }`}
-              >
-                {product.stockLabel}
-              </span>
-            </Link>
+            />
           ))}
         </div>
 
         {/* Mobile link */}
         <div className="mt-6 text-center sm:hidden">
-          <Link href="#" className="inline-flex items-center gap-1 text-sm font-medium text-primary">
-            Ver catálogo completo →
-          </Link>
+          <Button variant="link" asChild className="text-sm font-medium">
+            <Link href="#">Ver catálogo completo →</Link>
+          </Button>
         </div>
       </div>
     </section>

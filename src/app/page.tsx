@@ -1,5 +1,3 @@
-import Image from "next/image";
-import Link from "next/link";
 import { Navbar } from "./_components/navbar";
 import { HeroSection } from "./_components/hero";
 import { FeaturedProducts } from "./_components/featured-products";

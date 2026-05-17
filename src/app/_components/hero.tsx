@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Button } from "~/components/ui/button";
 
 export function HeroSection() {
   return (
@@ -19,7 +20,7 @@ export function HeroSection() {
         <div className="absolute inset-0 flex items-center">
           <div className="mx-auto w-full max-w-7xl px-6 lg:px-12">
             <div className="flex max-w-lg flex-col gap-5">
-              <h1 className="font-brand text-3xl leading-none text-white drop-shadow-lg sm:text-4xl lg:text-5xl font-bold">
+              <h1 className="font-brand text-3xl font-bold leading-none text-white drop-shadow-lg sm:text-4xl lg:text-5xl">
                 Todo para
                 <br />
                 tu ritual matero
@@ -32,18 +33,18 @@ export function HeroSection() {
                 disfrutar cada momento.
               </p>
               <div className="mt-2 flex gap-4">
-                <Link
-                  href="#catalogo"
-                  className="rounded-full bg-primary px-7 py-3 text-sm font-semibold text-white shadow-lg transition-colors hover:bg-primary-dark"
+                <Button
+                  asChild
+                  className="rounded-full bg-primary px-7 py-3 text-sm font-semibold text-primary-foreground shadow-lg transition-colors hover:bg-sdm-blue-dark"
                 >
-                  Ver catálogo
-                </Link>
-                <Link
-                  href="#ofertas"
-                  className="rounded-full bg-accent px-7 py-3 text-sm font-semibold text-white shadow-lg transition-colors hover:bg-accent-dark"
+                  <Link href="#catalogo">Ver catálogo</Link>
+                </Button>
+                <Button
+                  asChild
+                  className="rounded-full bg-accent px-7 py-3 text-sm font-semibold text-accent-foreground shadow-lg transition-colors hover:bg-sdm-orange-dark"
                 >
-                  Ofertas
-                </Link>
+                  <Link href="#ofertas">Ofertas</Link>
+                </Button>
               </div>
             </div>
           </div>
