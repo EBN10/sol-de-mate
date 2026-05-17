@@ -8,5 +8,5 @@ export default {
   dbCredentials: {
     url: env.DATABASE_URL,
   },
-  tablesFilter: ["sol-de-mate_*"],
+  tablesFilter: ["sol_de_mate_*"],
 } satisfies Config;

@@ -1,33 +1,101 @@
 import { relations } from "drizzle-orm";
 import {
   boolean,
+  integer,
   index,
+  pgEnum,
   pgTable,
   pgTableCreator,
   text,
   timestamp,
+  uniqueIndex,
+  varchar,
 } from "drizzle-orm/pg-core";
 
-export const createTable = pgTableCreator((name) => `pg-drizzle_${name}`);
+export const createTable = pgTableCreator((name) => `sol_de_mate_${name}`);
+
+export const productStatus = pgEnum("product_status", [
+  "active",
+  "draft",
+  "archived",
+]);
 
 export const posts = createTable(
   "post",
-  (d) => ({
-    id: d.integer().primaryKey().generatedByDefaultAsIdentity(),
-    name: d.varchar({ length: 256 }),
-    createdById: d
-      .varchar({ length: 255 })
+  {
+    id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
+    name: varchar("name", { length: 256 }),
+    createdById: varchar("created_by_id", { length: 255 })
       .notNull()
       .references(() => user.id),
-    createdAt: d
-      .timestamp({ withTimezone: true })
-      .$defaultFn(() => new Date())
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
       .notNull(),
-    updatedAt: d.timestamp({ withTimezone: true }).$onUpdate(() => new Date()),
-  }),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).$onUpdate(
+      () => new Date(),
+    ),
+  },
   (t) => [
     index("created_by_idx").on(t.createdById),
     index("name_idx").on(t.name),
+  ],
+);
+
+export const categories = createTable(
+  "category",
+  {
+    id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
+    name: varchar("name", { length: 120 }).notNull(),
+    slug: varchar("slug", { length: 140 }).notNull(),
+    description: text("description"),
+    accentColor: varchar("accent_color", { length: 20 })
+      .notNull()
+      .default("#2A7AB5"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (t) => [
+    uniqueIndex("category_name_idx").on(t.name),
+    uniqueIndex("category_slug_idx").on(t.slug),
+  ],
+);
+
+export const products = createTable(
+  "product",
+  {
+    id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
+    name: varchar("name", { length: 180 }).notNull(),
+    slug: varchar("slug", { length: 200 }).notNull(),
+    sku: varchar("sku", { length: 64 }).notNull(),
+    description: text("description"),
+    imageUrl: text("image_url").notNull().default(""),
+    priceInCents: integer("price_in_cents").notNull(),
+    stock: integer("stock").notNull().default(0),
+    lowStockThreshold: integer("low_stock_threshold").notNull().default(15),
+    featured: boolean("featured").notNull().default(false),
+    status: productStatus("status").notNull().default("active"),
+    categoryId: integer("category_id")
+      .notNull()
+      .references(() => categories.id, { onDelete: "restrict" }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (t) => [
+    uniqueIndex("product_slug_idx").on(t.slug),
+    uniqueIndex("product_sku_idx").on(t.sku),
+    index("product_category_idx").on(t.categoryId),
+    index("product_status_idx").on(t.status),
+    index("product_name_idx").on(t.name),
   ],
 );
 
@@ -93,6 +161,7 @@ export const verification = pgTable("verification", {
 
 export const userRelations = relations(user, ({ many }) => ({
   account: many(account),
+  posts: many(posts),
   session: many(session),
 }));
 
@@ -102,4 +171,19 @@ export const accountRelations = relations(account, ({ one }) => ({
 
 export const sessionRelations = relations(session, ({ one }) => ({
   user: one(user, { fields: [session.userId], references: [user.id] }),
+}));
+
+export const postRelations = relations(posts, ({ one }) => ({
+  createdBy: one(user, { fields: [posts.createdById], references: [user.id] }),
+}));
+
+export const categoryRelations = relations(categories, ({ many }) => ({
+  products: many(products),
+}));
+
+export const productRelations = relations(products, ({ one }) => ({
+  category: one(categories, {
+    fields: [products.categoryId],
+    references: [categories.id],
+  }),
 }));

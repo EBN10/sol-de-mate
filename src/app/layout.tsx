@@ -3,7 +3,7 @@ import "~/styles/globals.css";
 import { type Metadata } from "next";
 import { Geist } from "next/font/google";
 import localFont from "next/font/local";
-import { TooltipProvider } from "~/components/ui/tooltip";
+import { Providers } from "./providers";
 
 export const metadata: Metadata = {
   title: "Sol de Mate — Todo para tu ritual matero",
@@ -27,9 +27,13 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="es" className={`${geist.variable} ${rocaOne.variable}`}>
+    <html
+      lang="es"
+      suppressHydrationWarning
+      className={`${geist.variable} ${rocaOne.variable}`}
+    >
       <body>
-        <TooltipProvider>{children}</TooltipProvider>
+        <Providers>{children}</Providers>
       </body>
     </html>
   );
